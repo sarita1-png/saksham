@@ -1,0 +1,34 @@
+import ffmpeg
+
+def compress_video(input_file, output_file, crf=23, preset="slow"):
+    """
+    Compress a video file using FFmpeg without losing quality.
+
+    Parameters:
+    - input_file (str): Path to the input video file
+    - output_file (str): Path to save the compressed video
+    - crf (int): Constant Rate Factor (lower = better quality, larger size; higher = smaller size, lower quality)
+    - preset (str): Compression speed vs efficiency ("ultrafast", "fast", "medium", "slow")
+
+    Example:
+    compress_video("input.mp4", "output_compressed.mp4", crf=23, preset="slow")
+    """
+    try:
+        (
+            ffmpeg
+            .input(input_file)
+            .output(output_file, vcodec='libx264', crf=crf, preset=preset)
+            .run()
+        )
+        print(f"Compression successful! Saved as {output_file}")
+    except Exception as e:
+        print("Error during compression:", e)
+
+
+if __name__ == "__main__":
+    # Example usage
+    input_video = "input.mp4"
+    output_video = "output_compressed.mp4"
+
+    # You can adjust crf (18–28 range) and preset ("fast", "slow")
+    compress_video(input_video, output_video, crf=23, preset="slow")
