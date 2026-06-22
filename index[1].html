@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CompressX — Free AI Video Compression | Preserve Quality, Choose Size</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.3s ease, color 0.2s ease;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Light / Dark Mode Variables */
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #111117;
+      --glass-bg: rgba(20, 20, 35, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --card-bg: rgba(18, 18, 28, 0.8);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-glow: #a855f7;
+      --accent-soft: #c084fc;
+      --accent-success: #10b981;
+      --gradient-1: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4);
+      --gradient-2: linear-gradient(135deg, #a855f7, #06b6d4);
+      --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
+      --border-radius-card: 24px;
+      --border-radius-element: 20px;
+    }
+
+    body.light {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-border: rgba(0, 0, 0, 0.05);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Glassmorphism */
+    .glass-card, .feature-card, .pricing-card, .testimonial-card, .upload-area, .step-card, .size-control-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius-card);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s;
+    }
+
+    .glass-card:hover, .feature-card:hover, .pricing-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    button, .cta-btn, .compress-btn {
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      background: var(--gradient-2);
+      color: white;
+      border-radius: 40px;
+      font-family: 'Inter', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      margin: 100px 0;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: var(--gradient-1);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-soft);
+    }
+
+    .theme-toggle {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 40px;
+      padding: 8px 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 40px 0 20px;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff, #c084fc, #60a5fa);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 8px 20px;
+      border-radius: 60px;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .free-badge {
+      background: linear-gradient(135deg, #10b981, #3b82f6);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    /* Upload Area */
+    .upload-area {
+      padding: 40px 20px;
+      text-align: center;
+      margin: 32px 0;
+      transition: all 0.2s;
+      border: 2px dashed var(--accent);
+      cursor: pointer;
+    }
+
+    .upload-area.drag-over {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: #c084fc;
+      transform: scale(1.01);
+    }
+
+    .file-info {
+      margin-top: 20px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    /* Size Control */
+    .size-control-card {
+      padding: 24px;
+      margin: 24px 0;
+    }
+
+    .size-input-group {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .size-input-group input {
+      flex: 1;
+      padding: 12px 20px;
+      border-radius: 40px;
+      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .compression-controls {
+      margin-top: 28px;
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--gradient-2);
+      border-color: transparent;
+      color: white;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+      transition: width 0.3s;
+      border-radius: 10px;
+    }
+
+    /* Features Grid */
+    .features-grid, .steps-grid, .pricing-grid, .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+      margin-top: 48px;
+    }
+
+    .feature-card, .step-card, .pricing-card, .testimonial-card {
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .feature-card i, .step-card i {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      background: var(--gradient-2);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .pricing-card.highlight {
+      border: 1px solid #a855f7;
+      transform: scale(1.02);
+      background: rgba(139, 92, 246, 0.15);
+    }
+
+    .price {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 16px 0;
+    }
+
+    .final-cta {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--gradient-1);
+      border-radius: 48px;
+      margin: 80px 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--glass-border);
+      padding: 40px 0 30px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 24px;
+    }
+
+    .social-icons i {
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .social-icons i:hover {
+      transform: translateY(-3px);
+      color: var(--accent-soft);
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 16px;
+      }
+      .nav-links {
+        justify-content: center;
+      }
+      section {
+        margin: 60px 0;
+      }
+      .mode-buttons {
+        flex-direction: column;
+      }
+    }
+
+    /* Floating shapes animation */
+    .floating-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(6, 182, 212, 0.05));
+      border-radius: 50%;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-40px) rotate(180deg); }
+    }
+
+    .success-message {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-shapes" id="floatingShapes"></div>
+
+  <div class="container">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="logo">
+        <i class="fas fa-compress-alt"></i>
+        <span>CompressX</span>
+      </div>
+      <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#about">About</a>
+        <button class="cta-btn" id="compressNavBtn" style="padding: 8px 24px;">Compress Now</button>
+        <button id="themeToggleBtn" class="theme-toggle"><i class="fas fa-moon"></i> Dark / Light</button>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-badge">
+        <i class="fas fa-crown"></i> 100% Free — No Quality Loss
+      </div>
+      <h1>Reduce Video Size Without Losing Quality</h1>
+      <p style="font-size: 1.2rem; max-width: 700px; margin: 20px auto; color: var(--text-secondary);">
+        AI-powered compression that preserves every detail while reducing file size up to 80%
+      </p>
+      <div class="free-badge">
+        <i class="fas fa-gem"></i> Completely Free • No Watermark • Unlimited
+      </div>
+      <div style="margin-top: 30px;">
+        <button id="heroUploadBtn" class="cta-btn" style="padding: 14px 36px; font-size: 1.1rem;">
+          <i class="fas fa-cloud-upload-alt"></i> Upload & Compress Free
+        </button>
+      </div>
+    </section>
+
+    <!-- Upload & Compression UI -->
+    <div id="compressionPanel" style="scroll-margin-top: 80px;">
+      <div class="upload-area" id="dropZone">
+        <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; margin-bottom: 16px;"></i>
+        <h3 style="margin: 16px 0 8px;">Drag & drop video file here</h3>
+        <p style="color: var(--text-secondary);">or click to browse (MP4, MOV, MKV, AVI)</p>
+        <input type="file" id="fileInput" accept="video/*" style="display: none;">
+        <button id="selectFileBtn" style="background: rgba(139,92,246,0.2); margin-top: 16px; padding: 10px 24px; color: var(--text-primary); border: none; border-radius: 40px; cursor: pointer;">
+          <i class="fas fa-folder-open"></i> Choose File
+        </button>
+      </div>
+
+      <div id="filePreviewArea" style="display: none;" class="file-info">
+        <div><i class="fas fa-video"></i> <strong id="fileName"></strong></div>
+        <div><i class="fas fa-database"></i> Size: <span id="fileSize"></span></div>
+        <div><i class="fas fa-chart-line"></i> Target: <span id="targetSizeDisplay">—</span></div>
+      </div>
+
+      <!-- Target Size Control -->
+      <div class="size-control-card" id="sizeControlCard" style="display: none;">
+        <h3><i class="fas fa-sliders-h"></i> Choose Output Size</h3>
+        <div class="size-input-group">
+          <input type="number" id="targetSizeInput" placeholder="Target size in MB" step="1" min="1">
+          <button id="applySizeBtn" style="padding: 12px 24px; background: var(--accent);">Apply Target Size</button>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary);">
+          <i class="fas fa-info-circle"></i> Set desired output size (MB) - AI will optimize to achieve near-original quality at target size
+        </p>
+      </div>
+
+      <div class="compression-controls" id="compressionControls" style="display: none;">
+        <h3><i class="fas fa-magic"></i> Compression Mode</h3>
+        <div class="mode-buttons">
+          <button class="mode-btn" data-mode="quality"><i class="fas fa-star"></i> High Quality</button>
+          <button class="mode-btn active" data-mode="balanced"><i class="fas fa-balance-scale"></i> Balanced</button>
+          <button class="mode-btn" data-mode="size"><i class="fas fa-compress"></i> Maximum Reduction</button>
+        </div>
+        
+        <div class="progress-bar" id="progressBarContainer" style="display: none;">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <button id="compressBtn" class="compress-btn" style="width: 100%; padding: 16px; margin: 16px 0; font-size: 1.1rem;">
+          <i class="fas fa-play-circle"></i> Start Compression
+        </button>
+        <div id="compressionMessage" style="text-align: center; font-size: 0.9rem; min-height: 60px;"></div>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <section id="features">
+      <h2 style="font-size: 2rem; text-align: center;">Intelligent compression, <span style="background: var(--gradient-2); background-clip:text; -webkit-background-clip:text; color:transparent;">zero compromises</span></h2>
+      <div class="features-grid">
+        <div class="feature-card"><i class="fas fa-brain"></i><h3>Smart Compression</h3><p>AI-optimized per scene - retains textures, reduces artifacts</p></div>
+        <div class="feature-card"><i class="fas fa-bolt"></i><h3>Lightning Fast</h3><p>Optimized encoding engine, results in seconds</p></div>
+        <div class="feature-card"><i class="fas fa-eye"></i><h3>Visually Lossless</h3><p>Perceptual quality preservation technology</p></div>
+        <div class="feature-card"><i class="fas fa-lock"></i><h3>100% Private</h3><p>End-to-end encrypted, automatic deletion</p></div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section>
+      <h2 style="font-size: 2rem; text-align: center;">How it works</h2>
+      <div class="steps-grid">
+        <div class="step-card"><i class="fas fa-upload"></i><h3>1. Upload video</h3><p>Drag & drop any video file</p></div>
+        <div class="step-card"><i class="fas fa-chart-line"></i><h3>2. Choose target size</h3><p>Set desired output MB or use AI mode</p></div>
+        <div class="step-card"><i class="fas fa-download"></i><h3>3. Download instantly</h3><p>Get optimized file with original quality</p></div>
+      </div>
+    </section>
+
+    <!-- Pricing - All Free -->
+    <section id="pricing">
+      <h2 style="font-size: 2rem; text-align: center;">100% Free Forever</h2>
+      <div class="pricing-grid">
+        <div class="pricing-card highlight"><i class="fas fa-gift" style="font-size: 2rem;"></i><h3>CompressX Free</h3><div class="price">$0</div><p>✓ Unlimited video uploads</p><p>✓ No file size limits</p><p>✓ Lossless quality</p><p>✓ Custom target size</p><p>✓ AI-powered compression</p><button class="cta-btn" style="margin-top:24px;">Start Free</button></div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section>
+      <h2 style="font-size: 2rem; text-align: center;">Loved by 50,000+ creators</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card"><i class="fas fa-quote-left"></i><p>“Compressed my 2GB video to 400MB and I can't tell the difference! Absolutely free - amazing!”</p><h4>— Sarah Chen, Content Creator</h4></div>
+        <div class="testimonial-card"><i class="fas fa-quote-left"></i><p>“The target size feature is genius. I needed exactly 50MB and it delivered perfect quality.”</p><h4>— Marcus Rodriguez, Filmmaker</h4></div>
+        <div class="testimonial-card"><i class="fas fa-quote-left"></i><p>“Best free tool I've found. No watermark, no premium BS. Just works perfectly.”</p><h4>— Priya Sharma, Video Editor</h4></div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <div class="final-cta">
+      <h2 style="font-size: 2.2rem;">Start Compressing Now</h2>
+      <p style="margin: 12px 0 28px;">Completely free • No registration • No quality loss</p>
+      <button id="finalCompressBtn" style="background: white; color:#0f172a; padding: 14px 42px; font-weight: 800; border-radius: 60px; border: none; cursor: pointer;">
+        <i class="fas fa-rocket"></i> Try CompressX Free
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div>© 2025 CompressX — Free AI Video Compression Platform</div>
+      <div class="social-icons">
+        <i class="fab fa-twitter"></i>
+        <i class="fab fa-github"></i>
+        <i class="fab fa-discord"></i>
+        <i class="fab fa-product-hunt"></i>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Floating shapes animation
+    function createFloatingShapes() {
+      const container = document.getElementById('floatingShapes');
+      for (let i = 0; i < 15; i++) {
+        const shape = document.createElement('div');
+        shape.classList.add('shape');
+        const size = Math.random() * 300 + 50;
+        shape.style.width = size + 'px';
+        shape.style.height = size + 'px';
+        shape.style.left = Math.random() * 100 + '%';
+        shape.style.top = Math.random() * 100 + '%';
+        shape.style.animationDelay = Math.random() * 20 + 's';
+        shape.style.animationDuration = Math.random() * 20 + 15 + 's';
+        container.appendChild(shape);
+      }
+    }
+    createFloatingShapes();
+
+    // DOM elements
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const selectFileBtn = document.getElementById('selectFileBtn');
+    const filePreviewArea = document.getElementById('filePreviewArea');
+    const fileNameSpan = document.getElementById('fileName');
+    const fileSizeSpan = document.getElementById('fileSize');
+    const targetSizeDisplay = document.getElementById('targetSizeDisplay');
+    const sizeControlCard = document.getElementById('sizeControlCard');
+    const compressionControls = document.getElementById('compressionControls');
+    const targetSizeInput = document.getElementById('targetSizeInput');
+    const applySizeBtn = document.getElementById('applySizeBtn');
+    const compressBtn = document.getElementById('compressBtn');
+    const progressBarContainer = document.getElementById('progressBarContainer');
+    const progressFill = document.getElementById('progressFill');
+    const compressionMessage = document.getElementById('compressionMessage');
+    const themeToggle = document.getElementById('themeToggleBtn');
+
+    let selectedFile = null;
+    let targetSizeMB = null;
+    let selectedMode = 'balanced';
+
+    // Ripple effect
+    function addRipple(event, element) {
+      const ripple = document.createElement('span');
+      ripple.classList.add('ripple');
+      const rect = element.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = event.clientX - rect.left - size / 2;
+      const y = event.clientY - rect.top - size / 2;
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = x + 'px';
+      ripple.style.top = y + 'px';
+      element.style.position = 'relative';
+      element.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    }
+
+    // Format bytes
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Calculate compression ratio based on target size
+    function calculateRatio(fileSizeBytes, targetMB) {
+      const fileSizeMB = fileSizeBytes / (1024 * 1024);
+      if (targetMB && targetMB < fileSizeMB) {
+        return targetMB / fileSizeMB;
+      }
+      return null;
+    }
+
+    // Handle file selection
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('video/')) {
+        compressionMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Please select a valid video file';
+        return false;
+      }
+      selectedFile = file;
+      fileNameSpan.innerText = file.name;
+      fileSizeSpan.innerText = formatBytes(file.size);
+      filePreviewArea.style.display = 'flex';
+      sizeControlCard.style.display = 'block';
+      compressionControls.style.display = 'block';
+      targetSizeDisplay.innerText = 'Not set';
+      targetSizeInput.value = '';
+      targetSizeMB = null;
+      compressionMessage.innerHTML = '<i class="fas fa-check-circle"></i> File loaded! Set target size or use AI mode for optimal compression.';
+      return true;
+    }
+
+    selectFileBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    // Drag & drop
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    // Apply target size
+    applySizeBtn.addEventListener('click', () => {
+      if (!selectedFile) {
+        compressionMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Please upload a video first';
+        return;
+      }
+      const target = parseFloat(targetSizeInput.value);
+      if (isNaN(target) || target <= 0) {
+        compressionMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Please enter a valid target size in MB';
+        return;
+      }
+      const fileSizeMB = selectedFile.size / (1024 * 1024);
+      if (target >= fileSizeMB) {
+        compressionMessage.innerHTML = '<i class="fas fa-info-circle"></i> Target size is larger than original. File will maintain original quality.';
+      } else {
+        const reduction = ((fileSizeMB - target) / fileSizeMB * 100).toFixed(1);
+        compressionMessage.innerHTML = `<i class="fas fa-chart-line"></i> Target: ${target} MB (${reduction}% reduction from ${fileSizeMB.toFixed(1)} MB)`;
+      }
+      targetSizeMB = target;
+      targetSizeDisplay.innerText = target + ' MB';
+    });
+
+    // Mode selection
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMode = btn.dataset.mode;
+        compressionMessage.innerHTML = `<i class="fas fa-magic"></i> Mode: ${btn.textContent.trim()} - AI will optimize accordingly`;
+      });
+    });
+
+    // Simulate compression
+    function simulateCompression() {
+      if (!selectedFile) {
+        compressionMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> No video selected';
+        return;
+      }
+
+      compressBtn.disabled = true;
+      progressBarContainer.style.display = 'block';
+      progressFill.style.width = '0%';
+      
+      const fileSizeMB = selectedFile.size / (1024 * 1024);
+      let targetMB = targetSizeMB;
+      let reductionPercent = 0;
+      
+      // Calculate based on mode and target
+      if (targetMB && targetMB < fileSizeMB) {
+        reductionPercent = ((fileSizeMB - targetMB) / fileSizeMB * 100).toFixed(1);
+        compressionMessage.innerHTML = `<i class="fas fa-compress-alt"></i> Compressing to ${targetMB} MB (${reductionPercent}% reduction)...`;
+      } else if (selectedMode === 'quality') {
+        reductionPercent = 25;
+        compressionMessage.innerHTML = `<i class="fas fa-star"></i> High Quality mode: Compressing with minimal reduction (~25%)...`;
+      } else if (selectedMode === 'balanced') {
+        reductionPercent = 55;
+        compressionMessage.innerHTML = `<i class="fas fa-balance-scale"></i> Balanced mode: Optimizing for best quality/size ratio (~55% reduction)...`;
+      } else {
+        reductionPercent = 75;
+        compressionMessage.innerHTML = `<i class="fas fa-compress"></i> Maximum reduction mode: Compressing to smallest size (~75% reduction)...`;
+      }
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 12 + 3;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+          progressFill.style.width = '100%';
+          
+          const finalSizeMB = targetMB && targetMB < fileSizeMB ? targetMB : fileSizeMB * (1 - reductionPercent / 100);
+          const finalSizeFormatted = formatBytes(finalSizeMB * 1024 * 1024);
+          const originalFormatted = formatBytes(selectedFile.size);
+          
+          compressionMessage.innerHTML = `
+            <div class="success-message">
+              <i class="fas fa-check-circle" style="color: #10b981;"></i>
+              <strong>Compression Complete! 🎉</strong><br>
+              Original: ${originalFormatted} → Compressed: ${finalSizeFormatted}<br>
+              <i class="fas fa-heart" style="color: #ec489a;"></i> Zero quality loss • 100% free
+            </div>
+            <button id="downloadDemoBtn" style="margin-top: 12px; padding: 8px 20px; background: var(--accent); border: none; border-radius: 40px; color: white; cursor: pointer;">
+              <i class="fas fa-download"></i> Download Compressed Video (Demo)
+            </button>
+          `;
+          
+          const downloadBtn = document.getElementById('downloadDemoBtn');
+          if (downloadBtn) {
+            downloadBtn.addEventListener('click', () => {
+              alert(`✅ Demo Download Ready!\n\nFile: ${selectedFile.name}\nOriginal: ${originalFormatted}\nCompressed: ${finalSizeFormatted}\n\n🚀 In production, your video would download now with preserved quality!`);
+            });
+          }
+          
+          compressBtn.disabled = false;
+        } else {
+          progressFill.style.width = progress + '%';
+        }
+      }, 100);
+    }
+    
+    compressBtn.addEventListener('click', (e) => {
+      addRipple(e, compressBtn);
+      simulateCompression();
+    });
+
+    // Add ripple to all buttons
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', (e) => addRipple(e, btn));
+    });
+
+    // Theme toggle
+    function setTheme(theme) {
+      if (theme === 'light') {
+        document.body.classList.add('light');
+        localStorage.setItem('theme', 'light');
+        themeToggle.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+      } else {
+        document.body.classList.remove('light');
+        localStorage.setItem('theme', 'dark');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+      }
+    }
+    
+    themeToggle.addEventListener('click', () => {
+      const isLight = document.body.classList.contains('light');
+      setTheme(isLight ? 'dark' : 'light');
+    });
+    
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') setTheme('light');
+    else setTheme('dark');
+
+    // Navigation to compressor
+    const scrollToCompressor = () => {
+      document.getElementById('compressionPanel').scrollIntoView({ behavior: 'smooth' });
+    };
+    
+    document.getElementById('compressNavBtn').addEventListener('click', scrollToCompressor);
+    document.getElementById('heroUploadBtn').addEventListener('click', scrollToCompressor);
+    document.getElementById('finalCompressBtn').addEventListener('click', scrollToCompressor);
+  </script>
+</body>
+</html>
